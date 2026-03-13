@@ -1,0 +1,28 @@
+export default async function handler(req, res) {
+  // Allow requests from Claude.ai artifacts
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  const ADZUNA_APP_ID = "c6ef26ff";
+  const ADZUNA_APP_KEY = "9890217f636e038b5daae1187c25b990";
+
+  const { what = "director", where = "Milton Keynes", distance = 30, salary_min = 50000 } = req.query;
+
+  const url = `https://api.adzuna.com/v1/api/jobs/gb/search/1?app_id=${ADZUNA_APP_ID}&app_key=${ADZUNA_APP_KEY}&results_per_page=5&what=${encodeURIComponent(what)}&where=${encodeURIComponent(where)}&distance=${distance}&salary_min=${salary_min}&content-type=application/json`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      const text = await response.text();
+      return res.status(response.status).json({ error: text });
+    }
+    const data = await response.json();
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
